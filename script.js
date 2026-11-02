@@ -15,7 +15,6 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const coleccion = collection(db, "postits");
 
-
 const lienzo = document.getElementById("lienzo");
 const modal = document.getElementById("modal");
 const tituloModal = document.getElementById("tituloModal");
@@ -28,7 +27,7 @@ const inputColor = document.getElementById("color");
 
 let idEditando = null; 
 let listaNotas = [];
-
+let zTop = 1;
 
 async function cargarNotas() {
     lienzo.innerHTML = ""; 
@@ -39,62 +38,63 @@ async function cargarNotas() {
         let datos = notaDoc.data();
         let id = notaDoc.id;
 
-        
         const divNota = document.createElement("div");
         divNota.classList.add("postit");
         divNota.style.left = (datos.coordenadaX || 50) + "px";
         divNota.style.top = (datos.coordenadaY || 50) + "px";
         divNota.style.backgroundColor = datos.color || "#ffeb3b";
 
-        
         divNota.innerHTML = `
             <div class="contenido-nota">
                 <h3 class="titulo">${datos.titulo || ""}</h3>
                 <p>${datos.texto || ""}</p>
             </div>
             <div class="acciones-postit" style="margin-top: 10px; display: flex; gap: 5px;">
-                <button class="btn-editar" data-id="${id}" style="padding: 2px 6px; font-size: 12px;">Editar</button>
-                <button class="btn-borrar" data-id="${id}" style="padding: 2px 6px; font-size: 12px; background: #ff5252; color: white; border: none;">Borrar</button>
+                <button class="btn-editar" data-id="${id}" style="padding: 2px 6px; font-size: 12px; cursor: pointer;">Editar</button>
+                <button class="btn-borrar" data-id="${id}" style="padding: 2px 6px; font-size: 12px; background: #ff5252; color: white; border: none; cursor: pointer;">Borrar</button>
             </div>
         `;
 
         lienzo.appendChild(divNota);
 
-        
+
         let offsetX, offsetY, arrastrando = false;
 
         divNota.addEventListener("pointerdown", (e) => {
-            
-            if (e.target.tagName === "BUTTON") return;
+            if (e.target.tagName === "BUTTON") return; 
             arrastrando = true;
             offsetX = e.clientX - divNota.offsetLeft;
             offsetY = e.clientY - divNota.offsetTop;
+            divNota.style.zIndex = ++zTop;
             divNota.setPointerCapture(e.pointerId);
         });
 
         divNota.addEventListener("pointermove", (e) => {
             if (!arrastrando) return;
-            divNota.style.left = (e.clientX - offsetX) + "px";
-            divNota.style.top = (e.clientY - offsetY) + "px";
+            const x = e.clientX - offsetX;
+            const y = e.clientY - offsetY;
+            divNota.style.left = x + "px";
+            divNota.style.top = y + "px";
         });
 
         divNota.addEventListener("pointerup", async (e) => {
             if (!arrastrando) return;
             arrastrando = false;
-            
-            
+            divNota.releasePointerCapture(e.pointerId);
+
+
             try {
                 await updateDoc(doc(db, "postits", id), {
                     coordenadaX: divNota.offsetLeft,
                     coordenadaY: divNota.offsetTop
                 });
             } catch (error) {
-                console.error("Error al mover la nota:", error);
+                console.error("Error al actualizar posición:", error);
             }
         });
     }
 
-    
+
     const botonesBorrar = document.getElementsByClassName("btn-borrar");
     for (let boton of botonesBorrar) {
         boton.addEventListener("click", async () => {
@@ -105,7 +105,7 @@ async function cargarNotas() {
         });
     }
 
-    
+
     const botonesEditar = document.getElementsByClassName("btn-editar");
     for (let boton of botonesEditar) {
         boton.addEventListener("click", () => {
@@ -154,14 +154,12 @@ btnGuardar.addEventListener("click", async () => {
     }
 
     if (idEditando) {
-        
         await updateDoc(doc(db, "postits", idEditando), {
             titulo,
             texto,
             color
         });
     } else {
-        
         let nuevaNota = {
             titulo,
             texto,
