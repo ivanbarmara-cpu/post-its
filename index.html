@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post-its</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Post-its</h1>
+ 
+    <!-- Aquí se van metiendo los post-its -->
+    <div id="lienzo"></div>
+ 
+    <!-- Botón flotante para añadir notas -->
+    <button id="btnAniadir" aria-label="Añadir nota">+</button>
+ 
+    <!-- Modal de crear / editar -->
+    <div id="modal" class="capa oculto">
+        <div class="caja">
+            <h2 id="tituloModal">Nueva nota</h2>
+            <input type="text" id="titulo" placeholder="Título" maxlength="30">
+            <textarea id="texto" placeholder="Escriba su nota" maxlength="200"></textarea>
+            <label>Color: <input type="color" id="color" value="#ffeb3b"></label>
+            <div class="botones">
+                <button id="guardar">Guardar</button>
+                <button id="cancelar" class="secundario">Cancelar</button>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Modal de confirmación de borrado -->
+    <div id="modalBorrar" class="capa oculto">
+        <div class="caja">
+            <h2>¿Borrar esta nota?</h2>
+            <p>Se eliminará definitivamente.</p>
+            <div class="botones">
+                <button id="aceptarBorrar" class="peligro">Borrar</button>
+                <button id="cancelarBorrar" class="secundario">Cancelar</button>
+            </div>
+        </div>
+    </div>
+ 
+    <script type="module" src="script.js"></script>
+</body>
+</html>
