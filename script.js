@@ -1,6 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } 
     from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import {getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup}
+    from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyD3SX09vbTV8IopR79EQz2eq2JunwAANe4",
@@ -14,6 +16,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const coleccion = collection(db, "postits");
+const auth = getAuth(app);
 
 const lienzo = document.getElementById("lienzo");
 const modal = document.getElementById("modal");
@@ -28,6 +31,68 @@ const inputColor = document.getElementById("color");
 let idEditando = null; 
 let listaNotas = [];
 let zTop = 1;
+
+onAuthStateChanged(auth, (user) => {
+    if (user){
+        document.getElementById("seccionLogin").style.display = "none";
+        document.getElementById("seccionApp").style.display = "block";
+        cargarNotas();
+    } else {
+        document.getElementById("seccionLogin").style.display = "block";
+        document.getElementById("seccionApp").style.display = "none";
+    }
+});
+
+//Botón registro
+document.getElementById("btnRegistro").addEventListener("click", async () => {
+    let email = document.getElementById("emailLogin").value;
+    let pass = document.getElementById("passLogin").value;
+
+    if(!email || !pass) {
+        alert("Introduce correo y contraseña para registrarte.");
+        return;
+    }
+
+    try{
+        await createUserWithEmailAndPassword(auth, email, pass);
+        alert("¡Usuario registrado e iniciado con éxito!");
+    } catch (error) {
+        alert("Error en el registro: " + error.message);
+    }
+});
+
+//Botón iniciar sesión
+document.getElementById("btnLogin").addEventListener("click", async () => {
+    let email = document.getElementById("emailLogin").value;
+    let pass = document.getElementById("passLogin").value;
+
+    if(!email || !pass){
+        alert("Introduce correo y contraseña.");
+        return;
+    }
+
+    try {
+        await signInWithEmailAndPassword(auth, email, pass);
+    }catch (error){
+        alert("Error al iniciar sesión: " + error.message);
+    }
+});
+
+//Botón para Iniciar Sesión con Google
+document.getElementById("btnGoogle").addEventListener("click", async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+        // Esto abre la ventana emergente de Google
+        await signInWithPopup(auth, provider);
+    } catch (error) {
+        alert("Error al iniciar sesión con Google: " + error.message);
+    }
+});
+
+//Botón cerrar sesión
+document.getElementById("btnCerrarSesion").addEventListener("click", async () => {
+    await signOut(auth);
+});
 
 async function cargarNotas() {
     lienzo.innerHTML = ""; 
