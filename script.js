@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } 
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, where} 
     from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 import {getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup}
     from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
@@ -96,7 +96,13 @@ document.getElementById("btnCerrarSesion").addEventListener("click", async () =>
 
 async function cargarNotas() {
     lienzo.innerHTML = ""; 
-    const querySnapshot = await getDocs(coleccion);
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const q = query(coleccion, where("uid", "==", user.uid));
+    const querySnapshot = await getDocs(q);
+
     listaNotas = querySnapshot.docs;
 
     for (let notaDoc of listaNotas) {
@@ -231,7 +237,8 @@ btnGuardar.addEventListener("click", async () => {
             color,
             coordenadaX: Math.round(window.innerWidth / 2 - 75),
             coordenadaY: Math.round(window.innerHeight / 2 - 75),
-            fechaCreacion: serverTimestamp()
+            fechaCreacion: serverTimestamp(),
+            uid: auth.currentUser.uid
         };
         await addDoc(coleccion, nuevaNota);
     }
