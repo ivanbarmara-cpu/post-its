@@ -27,6 +27,7 @@ const btnCancelar = document.getElementById("cancelar");
 const inputTitulo = document.getElementById("titulo");
 const inputTexto = document.getElementById("texto");
 let inputColor = document.getElementById("color");
+const muestraColor = document.getElementById("muestraColor");
 
 let idEditando = null; 
 let listaNotas = [];
@@ -190,6 +191,8 @@ async function cargarNotas() {
                     inputTitulo.value = d.titulo || "";
                     inputTexto.value = d.texto || "";
                     inputColor.value = d.color || "#ffeb3b";
+                    inputColor.classList.remove("oculto");
+                    if (muestraColor) muestraColor.classList.add("oculto");
                     
                     modal.classList.remove("oculto");
                 }
@@ -205,6 +208,8 @@ btnAniadir.addEventListener("click", () => {
     inputTitulo.value = "";
     inputTexto.value = "";
     inputColor.value = "#ffeb3b";
+    inputColor.classList.remove("oculto");
+    if (muestraColor) muestraColor.classList.add("oculto");
     modal.classList.remove("oculto");
 });
 
@@ -248,11 +253,11 @@ btnGuardar.addEventListener("click", async () => {
 });
 
 function cerrarSelector() {
-    const nuevo = inputColor.cloneNode(true);
-    nuevo.value = inputColor.value;
-    inputColor.replaceWith(nuevo);
-    inputColor = nuevo;
-    inputColor.addEventListener("input", cerrarSelector);
+    inputColor.classList.add("oculto");
+    if (muestraColor) {
+        muestraColor.style.backgroundColor = inputColor.value;
+        muestraColor.classList.remove("oculto");
+    }
 }
 
 inputColor.addEventListener("input", cerrarSelector);
