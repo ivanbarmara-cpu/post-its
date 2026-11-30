@@ -26,7 +26,7 @@ const btnGuardar = document.getElementById("guardar");
 const btnCancelar = document.getElementById("cancelar");
 const inputTitulo = document.getElementById("titulo");
 const inputTexto = document.getElementById("texto");
-const inputColor = document.getElementById("color");
+let inputColor = document.getElementById("color");
 
 let idEditando = null; 
 let listaNotas = [];
@@ -247,5 +247,14 @@ btnGuardar.addEventListener("click", async () => {
     cargarNotas();
 });
 
+function cerrarSelector() {
+    const nuevo = inputColor.cloneNode(true);
+    nuevo.value = inputColor.value;
+    inputColor.replaceWith(nuevo);
+    inputColor = nuevo;
+    inputColor.addEventListener("input", cerrarSelector);
+}
+
+inputColor.addEventListener("input", cerrarSelector);
 
 cargarNotas();
